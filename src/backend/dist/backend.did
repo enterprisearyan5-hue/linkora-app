@@ -1,0 +1,83 @@
+type _ImmutableObjectStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _ImmutableObjectStorageRefillInformation = record {
+                                                  proposed_top_up_amount:
+                                                   opt nat;};
+type _ImmutableObjectStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfile = 
+ record {
+   avatar: opt ExternalBlob;
+   bio: text;
+   username: text;
+ };
+type UserId = principal;
+type Time = int;
+type PostId = nat;
+type Post = 
+ record {
+   author: UserId;
+   content: text;
+   id: PostId;
+   image: opt ExternalBlob;
+   link: opt text;
+   timestamp: Time;
+ };
+type ExternalBlob = blob;
+type CommentId = nat;
+type Comment = 
+ record {
+   author: UserId;
+   content: text;
+   id: CommentId;
+   postId: PostId;
+   timestamp: Time;
+ };
+service : {
+  _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
+  _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
+  _immutableObjectStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _immutableObjectStorageCreateCertificate: (blobHash: text) ->
+   (_ImmutableObjectStorageCreateCertificateResult);
+  _immutableObjectStorageRefillCashier: (refillInformation:
+   opt _ImmutableObjectStorageRefillInformation) ->
+   (_ImmutableObjectStorageRefillResult);
+  _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
+  _initializeAccessControl: () -> ();
+  addComment: (postId: PostId, content: text) -> (CommentId);
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  createOrUpdateProfile: (username: text, bio: text, avatar:
+   opt ExternalBlob) -> ();
+  createPost: (content: text, link: opt text, image: opt ExternalBlob) ->
+   (PostId);
+  deletePost: (postId: PostId) -> ();
+  getAllPosts: () -> (vec Post) query;
+  getCallerProfile: () -> (opt UserProfile) query;
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getFeed: () -> (vec Post) query;
+  getPost: (postId: PostId) -> (opt Post) query;
+  getPostComments: (postId: PostId) -> (vec Comment) query;
+  getPostLikes: (postId: PostId) -> (vec UserId) query;
+  getProfile: (userId: UserId) -> (opt UserProfile) query;
+  getUserFeed: (userId: UserId) -> (vec Post) query;
+  getUserPosts: (userId: UserId) -> (vec Post) query;
+  getUserProfile: (user: principal) -> (opt UserProfile) query;
+  isCallerAdmin: () -> (bool) query;
+  saveCallerUserProfile: (profile: UserProfile) -> ();
+  toggleLike: (postId: PostId) -> ();
+  updatePost: (postId: PostId, content: text, link: opt text, image:
+   opt ExternalBlob) -> ();
+}
